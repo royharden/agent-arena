@@ -1,6 +1,6 @@
 import type { Persona } from './types';
-import type { LiarAction, DiceState } from '@/engine/dice';
-import { bidOdds, candidateMoves, lowestLegalBid } from '@/engine/dice';
+import type { LiarAction, DiceState } from '../engine/dice';
+import { bidOdds, candidateMoves, lowestLegalBid } from '../engine/dice';
 
 // Scripted fallback bot per persona, driven by bidOdds thresholds.
 

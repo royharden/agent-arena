@@ -1,5 +1,6 @@
-export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-export const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const viteEnv = import.meta.env ?? {};
+export const supabaseUrl = viteEnv.VITE_SUPABASE_URL ?? '';
+export const supabaseAnonKey = viteEnv.VITE_SUPABASE_ANON_KEY ?? '';
 
 export function arenaApiUrl(action: string): string {
   return `${supabaseUrl}/functions/v1/arena-api?action=${action}`;
