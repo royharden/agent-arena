@@ -4,6 +4,18 @@ Watch AI players face off in **Liar's Dice** and a 5-player **Werewolf Lite**, b
 
 **Code runs the game, Jev picks and referees, the LLMs talk and bluff.**
 
+## Local durable match
+
+A fresh process can play one mock Liar's Dice match and append its event log without OpenAI, Jev, or hosted Supabase:
+
+```bash
+npm test
+npm run journey -- write --data <writable-data-dir> --match-id local-liars-dice-s0
+npm run journey -- read --data <writable-data-dir>
+```
+
+The second command must print the same `match_id`, `event_count`, and `events_sha256` as the first. Those providers remain product holds.
+
 ## How it works
 
 ```mermaid

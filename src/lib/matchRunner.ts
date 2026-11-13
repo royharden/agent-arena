@@ -1,10 +1,10 @@
 import type { MatchEvent, SeatDef, GameKind } from './types';
 import { callLlmPlayer, callJev } from './ai';
 import { mockDiceMove } from './mockPlayer';
-import type { DiceState, LiarAction } from '@/engine/dice';
-import { applyDiceAction, candidateMoves, legalMoves, lowestLegalBid } from '@/engine/dice';
-import type { WolfState, WolfAction } from '@/engine/werewolf';
-import { applyWolfAction, legalWolfMoves, visibleWolfState, livingWolfSeats } from '@/engine/werewolf';
+import type { DiceState, LiarAction } from '../engine/dice';
+import { applyDiceAction, candidateMoves, legalMoves, lowestLegalBid } from '../engine/dice';
+import type { WolfState, WolfAction } from '../engine/werewolf';
+import { applyWolfAction, legalWolfMoves, visibleWolfState, livingWolfSeats } from '../engine/werewolf';
 
 export type Speed = 1 | 2 | 0; // 0 = step mode
 export type RunnerMode = 'live' | 'mock';
@@ -34,6 +34,11 @@ function moveKey(m: unknown): string {
   return JSON.stringify(m);
 }
 
+export interface MatchRunnerOptions {
+  /** Replaces the speed-based pause. `0` runs the match without waiting. Omitted keeps the UI pace. */
+  paceMs?: number;
+}
+
 export class MatchRunner {
   constructor(
     public game: GameKind,
@@ -41,6 +46,7 @@ export class MatchRunner {
     public mode: RunnerMode,
     public speed: Speed,
     private hooks: RunnerHooks,
+    private options: MatchRunnerOptions = {},
   ) {}
 
   private dice: DiceState | null = null;
@@ -61,6 +67,10 @@ export class MatchRunner {
 
   private async pace(): Promise<boolean> {
     if (this.stopRequested) return false;
+    if (this.options.paceMs !== undefined) {
+      if (this.options.paceMs > 0) await delay(this.options.paceMs);
+      return !this.stopRequested;
+    }
     if (this.speed === 0) {
       await new Promise<void>((resolve) => { this.stepResolver = resolve; });
       return !this.stopRequested;
@@ -172,7 +182,7 @@ export class MatchRunner {
 
     if (this.mode === 'mock') {
       this.hooks.onThinking(seat, 'thinking…');
-      await delay(300);
+      if (this.options.paceMs !== 0) await delay(300);
       const { move, table_talk } = mockDiceMove(state, seat, seatDef.persona ?? 'Analyst');
       return { move, table_talk, forfeit: false };
     }
@@ -333,7 +343,7 @@ export class MatchRunner {
 
     if (this.mode === 'mock') {
       this.hooks.onThinking(seat, 'thinking…');
-      await delay(300);
+      if (this.options.paceMs !== 0) await delay(300);
       if (phaseKind === 'statement') {
         const lines = [
           'I was just a villager last round, trust me.',
